@@ -16,6 +16,8 @@ export default function HomePage() {
     description: "",
   });
 
+  const [downloading, setDownloading] = useState(false);
+
   const resetForm = () => {
     setForm({
       name: "",
@@ -62,10 +64,17 @@ export default function HomePage() {
   }
 
   function handleDownload() {
-    const newErrors = validate();
-    setErrors(newErrors);
-    if (Object.keys(newErrors).length === 0) {
-      generatePDF(form);
+    try{
+      setDownloading(true);
+      const newErrors = validate();
+      setErrors(newErrors);
+      if (Object.keys(newErrors).length === 0) {
+        generatePDF(form);
+      }
+    } catch (error) {
+      console.error("Download failed", error);
+    } finally {
+      setDownloading(false);
     }
   }
 
@@ -141,7 +150,7 @@ export default function HomePage() {
             className="cursor-pointer flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded border text-white bg-gradient-to-r from-green-600 to-green-900"
           >
             <DownloadIcon size={16} />
-            DOWNLOAD PDF
+            {downloading ? "DOWNLOADING..." : "DOWNLOAD PDF"}
           </button>
         </div>
 

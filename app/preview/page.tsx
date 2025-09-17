@@ -9,6 +9,7 @@ import { ArrowLeft, Download } from "lucide-react";
 export default function PreviewPage() {
   const router = useRouter();
   const [formData, setFormData] = useState<FormData | null>(null);
+  const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
     try {
@@ -18,6 +19,20 @@ export default function PreviewPage() {
       console.error("Failed to read sessionStorage", e);
     }
   }, []);
+
+  async function handleDownload() {
+    setDownloading(true);
+
+    try {
+      if (formData) {
+        generatePDF(formData);
+      }
+    } catch (e) {
+      console.error("Download failed", e);
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   if (!formData) {
     return (
@@ -61,13 +76,12 @@ export default function PreviewPage() {
         </div>
       </div>
 
-
       <button
-        onClick={() => generatePDF(formData)}
+        onClick={handleDownload}
         className="cursor-pointer mt-6 w-full max-w-2xl flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-gradient-to-r from-green-600 to-green-900 text-white text-lg font-medium hover:bg-green-800"
       >
         <Download className="h-5 w-5" />
-        Download PDF
+        {downloading ? "DOWNLOADING..." : "DOWNLOAD PDF"}
       </button>
     </div>
   );
